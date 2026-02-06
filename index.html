@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Registration Form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<style>
+:root { --theme-color: #4facfe; }
+
+/* Reset */
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", sans-serif; transition: all 0.5s ease; }
+
+/* Body & Background */
+body {
+    min-height: 100vh;
+    background: url("background.jpg") no-repeat center/cover;
+    display:flex; justify-content:center; align-items:center;
+    padding:20px;
+    color: inherit;
+}
+body::before {
+    content:""; position: fixed; inset:0;
+    background: var(--theme-color);
+    opacity:0.12; z-index:-1;
+}
+
+/* Container */
+.container {
+    width:90%; max-width:900px; padding:40px;
+    border-radius:25px; background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px); box-shadow:0 20px 40px rgba(0,0,0,0.4);
+    color:inherit;
+    transition: background 0.5s ease, color 0.5s ease;
+}
+
+/* Title */
+h2 { text-align:center; margin-bottom:25px; transition: color 0.5s ease; }
+
+/* Layout */
+.form-row { display:flex; gap:20px; margin-bottom:20px; }
+.form-group { flex:1; }
+label { display:block; margin-bottom:6px; transition: all 0.3s; }
+.note { display:block; font-size:12px; margin-top:5px; color:#ccc; }
+
+/* Hover lift animation */
+@keyframes floatBtn { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-3px);} }
+
+/* Inputs */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="tel"], input[type="date"], input[type="number"], input[readonly] {
+    width:100%; padding:12px; border-radius:10px; border:none;
+    background:rgba(255,255,255,0.25); outline:none; color:inherit;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, background 0.5s ease, color 0.5s ease;
+    animation: floatBtn 4s ease-in-out infinite;
+}
+input:hover, input.lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+
+/* Favorite color square */
+input[type="color"].color-square {
+    width:50px; height:50px; border-radius:8px; border:none; cursor:pointer;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+    animation: floatBtn 4s ease-in-out infinite;
+}
+input.color-square:hover, input.color-square.lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+
+/* Password toggle */
+.password-box { position:relative; }
+.toggle-password { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-weight:bold; cursor:pointer; }
+
+/* Options (checkbox/radio) */
+.options { display:flex; gap:15px; flex-wrap:wrap; }
+.options label { border-radius:10px; padding:6px 12px; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; animation: floatBtn 4s ease-in-out infinite; cursor:pointer; }
+.options label:hover, .options label.lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+
+/* Buttons */
+.buttons { display:flex; justify-content:space-between; margin-top:20px; }
+.buttons input { width:48%; padding:12px; border-radius:10px; border:none; cursor:pointer; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; animation: floatBtn 4s ease-in-out infinite; }
+.buttons input:hover, .buttons input.lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+
+/* Unified Notification */
+.notification {
+    position: fixed; top: -100px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--theme-color);
+    color: white; padding:20px 30px; border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.4); text-align:center;
+    opacity:0; transition: all 0.5s ease-in-out; z-index:999;
+    min-width: 280px;
+}
+.notification.show { top:20px; opacity:1; }
+.notification h3 { font-size:20px; margin-bottom:5px; }
+.notification p { font-size:14px; }
+
+/* Already have account */
+.login-note { text-align: center; margin-top: 15px; font-size: 14px; color: #ccc; }
+.login-link { color: var(--theme-color); font-weight: bold; cursor: pointer; transition: all 0.3s; }
+.login-link:hover { color: white; text-shadow: 0 0 8px var(--theme-color); transform: scale(1.05); }
+
+/* Popup login form */
+.popup { display: none; position: fixed; inset: 0; justify-content: center; align-items: center; background: rgba(0,0,0,0.6); z-index:1000; }
+.popup-content { background: rgba(255,255,255,0.15); backdrop-filter: blur(15px); padding:30px; border-radius:20px; width:90%; max-width:400px; text-align:center; color:inherit; box-shadow:0 15px 35px rgba(0,0,0,0.4); transition: background 0.5s ease, color 0.5s ease; }
+.popup-content input[type="email"], .popup-content input[type="password"] { width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none; background:rgba(255,255,255,0.25); color:inherit; outline:none; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, background 0.5s ease, color 0.5s ease; animation: floatBtn 4s ease-in-out infinite; }
+.popup-content input:hover, .popup-content input.lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+.popup-content input[type="submit"] { width:100%; padding:12px; margin-top:10px; border-radius:10px; border:none; background:var(--theme-color); color:white; cursor:pointer; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out, background 0.5s ease, color 0.5s ease; animation: floatBtn 4s ease-in-out infinite; }
+.popup-content input[type="submit"]:hover, .popup-content input[type="submit"].lift { transform: translateY(-6px) scale(1.05); box-shadow:0 10px 25px var(--theme-color); animation-play-state: paused; }
+.close-popup { position:absolute; top:15px; right:20px; font-size:24px; cursor:pointer; font-weight:bold; color:inherit; transition:all 0.3s; }
+.close-popup:hover { color: var(--theme-color); }
+
+/* Responsive */
+@media(max-width:768px){ .form-row{flex-direction:column;} .buttons{flex-direction:column; gap:10px;} .buttons input{width:100%;} }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Registration Form</h2>
+
+<form id="registrationForm">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-box">
+                <input type="password" id="password" required>
+                <span class="toggle-password" id="togglePassword">Show</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone (Ph)</label>
+            <input type="tel" id="phone" required placeholder="09XXXXXXXXX or +639XXXXXXXXX" pattern="^(09\d{9}|\+639\d{9})$">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label for="birthday">Birthday</label>
+            <input type="date" id="birthday" required>
+        </div>
+        <div class="form-group">
+            <label for="age">Age</label>
+            <input type="number" id="age" readonly>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Favorite Color</label>
+            <input type="color" id="color" class="color-square">
+            <small class="note">Choose your favorite color</small>
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>Gender</label>
+            <div class="options">
+                <label><input type="radio" name="gender" value="Male" required> Male</label>
+                <label><input type="radio" name="gender" value="Female"> Female</label>
+                <label><input type="radio" name="gender" value="Other"> Other</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Hobbies</label>
+        <div class="options">
+            <label><input type="checkbox" name="hobby" value="Reading"> Reading</label>
+            <label><input type="checkbox" name="hobby" value="Sports"> Sports</label>
+            <label><input type="checkbox" name="hobby" value="Music"> Music</label>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <input type="submit" value="Register">
+        <input type="reset" value="Reset">
+    </div>
+
+    <p class="login-note">Already have an account? <span id="loginBtn" class="login-link">Login</span></p>
+</form>
+</div>
+
+<!-- Single Unified Notification -->
+<div id="notification" class="notification"><h3 id="notifTitle"></h3><p id="notifText"></p></div>
+
+<!-- Login Popup -->
+<div id="loginPopup" class="popup">
+    <div class="popup-content">
+        <span class="close-popup" id="closePopup">&times;</span>
+        <h3>Login</h3>
+        <form id="loginForm">
+            <input type="email" placeholder="Email" required>
+            <input type="password" placeholder="Password" required>
+            <input type="submit" value="Login">
+        </form>
+    </div>
+</div>
+
+<script>
+let registeredUsers=[];
+
+/* Max birthday for 18+ */
+const birthdayInput = document.getElementById("birthday");
+const today = new Date();
+today.setFullYear(today.getFullYear() - 18);
+birthdayInput.max = today.toISOString().split("T")[0];
+
+/* Show/Hide Password */
+document.getElementById("togglePassword").addEventListener("click", function(){
+    const pwd=document.getElementById("password");
+    if(pwd.type==="password"){ pwd.type="text"; this.textContent="Hide"; }
+    else{ pwd.type="password"; this.textContent="Show"; }
+});
+
+/* Favorite Color: smooth live theme */
+document.getElementById("color").addEventListener("input", function(){
+    const selectedColor=this.value;
+    document.documentElement.style.setProperty("--theme-color", selectedColor);
+
+    document.body.style.transition="background-color 0.8s ease, color 0.8s ease";
+    document.body.style.backgroundColor=selectedColor;
+
+    const r=parseInt(selectedColor.substr(1,2),16);
+    const g=parseInt(selectedColor.substr(3,2),16);
+    const b=parseInt(selectedColor.substr(5,2),16);
+    const luminance=(0.299*r + 0.587*g + 0.114*b)/255;
+    document.body.style.color=luminance<0.5?"white":"black";
+});
+
+/* Auto-age calculation */
+birthdayInput.addEventListener("input", function(){
+    const birthDate=new Date(this.value);
+    const today=new Date();
+    let age=today.getFullYear()-birthDate.getFullYear();
+    const m=today.getMonth()-birthDate.getMonth();
+    if(m<0 || (m===0 && today.getDate()<birthDate.getDate())) age--;
+    document.getElementById("age").value=age>=0 ? age : '';
+});
+
+/* Unified notification */
+function showNotification(title,text){
+    const notif=document.getElementById("notification");
+    notif.querySelector("#notifTitle").innerText=title;
+    notif.querySelector("#notifText").innerText=text;
+    notif.classList.add("show");
+    setTimeout(()=>notif.classList.remove("show"),4000);
+}
+
+/* Registration */
+document.getElementById("registrationForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const fullName=document.getElementById("fullname").value.trim();
+    const email=document.getElementById("email").value.trim();
+    const password=document.getElementById("password").value.trim();
+    const phone=document.getElementById("phone").value.trim();
+    const birthday=document.getElementById("birthday").value;
+    const age=document.getElementById("age").value;
+    const gender=document.querySelector('input[name="gender"]:checked');
+    const hobbies=document.querySelectorAll('input[name="hobby"]:checked');
+
+    if(!fullName||!email||!password||!phone||!birthday||!age||!gender||hobbies.length===0){
+        showNotification("Error!","Please fill all fields correctly."); 
+        return;
+    }
+
+    if(age < 18){
+        showNotification("Error!","You must be at least 18 years old to register."); 
+        return;
+    }
+
+    const phRegex=/^(09\d{9}|\+639\d{9})$/;
+    if(!phRegex.test(phone)){ 
+        showNotification("Error!","Invalid Philippine phone number."); 
+        return; 
+    }
+
+    if(registeredUsers.some(u=>u.email===email||u.phone===phone)){ 
+        showNotification("Error!","Email or phone already registered."); 
+        return; 
+    }
+
+    registeredUsers.push({fullName,email,password,phone,age});
+    showNotification("Registration Successful!","Hello, "+fullName+" (Age: "+age+")");
+    this.reset();
+});
+
+/* Login Popup */
+const loginBtn=document.getElementById("loginBtn");
+const loginPopup=document.getElementById("loginPopup");
+const closePopup=document.getElementById("closePopup");
+loginBtn.addEventListener("click",()=>loginPopup.style.display="flex");
+closePopup.addEventListener("click",()=>loginPopup.style.display="none");
+window.addEventListener("click",(e)=>{if(e.target===loginPopup) loginPopup.style.display="none";});
+
+/* Login Form */
+document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const email=this.querySelector('input[type="email"]').value.trim();
+    const password=this.querySelector('input[type="password"]').value.trim();
+    const user=registeredUsers.find(u=>u.email===email);
+
+    if(!user){ showNotification("Error!","No account found with this email."); return; }
+    if(user.password!==password){ showNotification("Error!","Incorrect password."); return; }
+
+    showNotification("Login Successful!","Welcome back, "+email);
+    loginPopup.style.display="none";
+    this.reset();
+});
+
+/* Touch-based lift effect for iOS */
+const liftElements = document.querySelectorAll('input, .options label, .buttons input');
+liftElements.forEach(el=>{
+    el.addEventListener('touchstart',()=>el.classList.add('lift'));
+    el.addEventListener('touchend',()=>el.classList.remove('lift'));
+    el.addEventListener('touchcancel',()=>el.classList.remove('lift'));
+});
+</script>
+</body>
+</html>
